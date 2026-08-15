@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>เว็บร้านค้าของฉัน - วิชา Discrete Math</title>
+    <style>
+        /* แต่งหน้าตาแบบเบสิกที่สุด ให้พอดูออกว่าเป็นสัดส่วน */
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+        header {
+            background-color: #dddddd;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        nav a {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        /* ซ่อนและแสดงหน้า */
+        .page {
+            display: none;
+        }
+        .active {
+            display: block;
+        }
+        .box {
+            border: 1px solid black;
+            padding: 10px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+        }
+        /* กรอบแสดงสินค้า */
+        .product-card {
+            border: 1px solid #ccc;
+            width: 180px;
+            padding: 10px;
+            margin: 5px;
+            display: inline-block;
+            vertical-align: top;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Menu (ส่วนหัวเหมือนกันทุกหน้า) -->
+    <header>
+        <h1>🛒 ร้านขายอุปกรณ์เรียนออนไลน์</h1>
+        <nav>
+            <a href="#" onclick="changePage('page1')">หน้า 1: สินค้าทั้งหมด</a> |
+            <a href="#" onclick="changePage('page2')">หน้า 2: เลือกหมวดหมู่ (Set)</a> |
+            <a href="#" onclick="changePage('page3')">หน้า 3: คูปองส่วนลด (Logic)</a>
+        </nav>
+    </header>
+
+    <!-- ==================== หน้าที่ 1 ==================== -->
+    <div id="page1" class="page active">
+        <h2>หน้า 1: รายการสินค้าทั้งหมด</h2>
+        <div class="box">
+            <p><b>ประยุกต์ใช้ Discrete:</b> เงื่อนไข If-Else และ Boolean</p>
+            <input type="checkbox" id="checkBest" onchange="filterPage1()"> 
+            <label>แสดงเฉพาะสินค้าขายดี (isBestSeller == true)</label>
+        </div>
+        <div id="area1"></div>
+    </div>
+
+    <!-- ==================== หน้าที่ 2 ==================== -->
+    <div id="page2" class="page">
+        <h2>หน้า 2: แยกหมวดหมู่ด้วยทฤษฎีเซต</h2>
+        <div class="box">
+            <p><b>ประยุกต์ใช้ Discrete:</b> Set Operations (Union และ Difference)</p>
+            <button onclick="filterSet('ALL')">สินค้าทั้งหมด (U)</button>
+            <button onclick="filterSet('BOOK_OR_STATIONERY')">หนังสือ ∪ เครื่องเขียน (Union)</button>
+            <button onclick="filterSet('NOT_GADGET')">ทั้งหมด - อุปกรณ์ IT (Difference)</button>
+        </div>
+        <div id="area2"></div>
+    </div>
+
+    <!-- ==================== หน้าที่ 3 ==================== -->
+    <div id="page3" class="page">
+        <h2>หน้า 3: คำนวณส่วนลดด้วยตรรกศาสตร์</h2>
+        <div class="box">
+            <p><b>เงื่อนไขโปรโมชัน:</b> สินค้าต้องเป็นหมวด <u>Book</u> <b>AND (&&)</b> ราคามากกว่า 100 บาท ถึงจะได้ส่วนลด 20 บาท</p>
+            <button onclick="checkDiscount()">คำนวณส่วนลด</button>
+            <button onclick="showPage3Normal()">แสดงราคาปกติ</button>
+        </div>
+        <div id="area3"></div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // 1. เก็บข้อมูลสินค้าไว้ในตัวแปร Array
+        var items = [
+            { id: 1, name: "สมุดโน้ต", category: "Stationery", price: 50, isBestSeller: true },
+            { id: 2, name: "ปากกาเคมี", category: "Stationery", price: 20, isBestSeller: false },
+            { id: 3, name: "หนังสือคณิตศาสตร์", category: "Book", price: 250, isBestSeller: true },
+            { id: 4, name: "การ์ตูนความรู้", category: "Book", price: 90, isBestSeller: false },
+            { id: 5, name: "เมาส์ไร้สาย", category: "Gadget", price: 300, isBestSeller: true }
+        ];
+
+        // 2. ฟังก์ชันวาดการ์ดสินค้าออกมาบนหน้าเว็บ (ใช้ for loop เบสิก)
+        function showProducts(dataList, targetAreaId) {
+            var area = document.getElementById(targetAreaId);
+            area.innerHTML = ""; // ล้างข้อมูลเก่าก่อน
+
+            for (var i = 0; i < dataList.length; i++) {
+                var item = dataList[i];
+                
+                var bestSellerText = "";
+                if (item.isBestSeller == true) {
+                    bestSellerText = "<p style='color:red;'><b>[สินค้าขายดี]</b></p>";
+                }
+
+                area.innerHTML = area.innerHTML + 
+                    '<div class="product-card">' +
+                        '<h3>' + item.name + '</h3>' +
+                        '<p>หมวด: ' + item.category + '</p>' +
+                        '<p>ราคา: ' + item.price + ' บาท</p>' +
+                        bestSellerText +
+                    '</div>';
+            }
+        }
+
+        // 3. ฟังก์ชันสลับหน้า (เปลี่ยน class active)
+        function changePage(pageId) {
+            document.getElementById("page1").className = "page";
+            document.getElementById("page2").className = "page";
+            document.getElementById("page3").className = "page";
+
+            document.getElementById(pageId).className = "page active";
+
+            if (pageId == 'page1') {
+                document.getElementById("checkBest").checked = false;
+                showProducts(items, "area1");
+            }
+            if (pageId == 'page2') {
+                showProducts(items, "area2");
+            }
+            if (pageId == 'page3') {
+                showPage3Normal();
+            }
+        }
+
+        // 4. โค้ดหน้า 1: กรองตามเงื่อนไข If-Else
+        function filterPage1() {
+            var isChecked = document.getElementById("checkBest").checked;
+            var result = [];
+
+            for (var i = 0; i < items.length; i++) {
+                if (isChecked == true) {
+                    if (items[i].isBestSeller == true) {
+                        result.push(items[i]);
+                    }
+                } else {
+                    result.push(items[i]);
+                }
+            }
+            showProducts(result, "area1");
+        }
+
+        // 5. โค้ดหน้า 2: เรื่องเซต (Set Theory)
+        function filterSet(mode) {
+            var result = [];
+
+            for (var i = 0; i < items.length; i++) {
+                if (mode == 'ALL') {
+                    result.push(items[i]); // เซต U
+                }
+                else if (mode == 'BOOK_OR_STATIONERY') {
+                    // Union: เอา Book หรือ Stationery
+                    if (items[i].category == 'Book' || items[i].category == 'Stationery') {
+                        result.push(items[i]);
+                    }
+                }
+                else if (mode == 'NOT_GADGET') {
+                    // Difference: ไม่เอา Gadget
+                    if (items[i].category != 'Gadget') {
+                        result.push(items[i]);
+                    }
+                }
+            }
+            showProducts(result, "area2");
+        }
+
+        // 6. โค้ดหน้า 3: ตรรกศาสตร์ AND (&&)
+        function checkDiscount() {
+            var area = document.getElementById("area3");
+            area.innerHTML = "";
+
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var showPrice = item.price;
+                var discountText = "";
+
+                // เงื่อนไข: เป็น Book "และ" ราคา > 100
+                if (item.category == "Book" && item.price > 100) {
+                    showPrice = item.price - 20; // ลดราคาลง 20 บาท
+                    discountText = " <span style='color:green;'>(ลดแล้ว 20 บาท)</span>";
+                }
+
+                area.innerHTML = area.innerHTML + 
+                    '<div class="product-card">' +
+                        '<h3>' + item.name + '</h3>' +
+                        '<p>หมวด: ' + item.category + '</p>' +
+                        '<p>ราคา: ' + showPrice + ' บาท' + discountText + '</p>' +
+                    '</div>';
+            }
+        }
+
+        function showPage3Normal() {
+            showProducts(items, "area3");
+        }
+
+        // โหลดหน้าแรกเมื่อเปิดเว็บ
+        showProducts(items, "area1");
+    </script>
+</body>
+</html>
